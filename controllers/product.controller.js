@@ -1,0 +1,121 @@
+const Product = require("../models/product.model");
+const subcategoryModel = require("../models/subcategory.model");
+
+exports.getAllProducts = async (req, res) => {
+  try {
+    const myProducts = await Product.find({ isDeleted: false });
+    res.status(200).json({ message: "List all products", data: myProducts });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.addProduct = async (req, res) => {
+  try {
+    const { id: subcategoryId } = req.params;
+
+    const { name, desc, price, stockQty, season } = req.body;
+
+    const img = req.file ? req.file.filename : null;
+
+    if (!img) {
+      return res.status(400).json({ message: "Product image is required" });
+    }
+
+    const subcategoryExist = await subcategoryModel.findOne({
+      _id: subcategoryId,
+      isDeleted: false,
+    });
+
+    if (!subcategoryExist) {
+      return res.status(404).json({ message: "Subcategory not found" });
+    }
+
+    const isAvailable = stockQty > 0;
+
+    const myProduct = await Product.create({
+      name,
+      desc,
+      price,
+      stockQty,
+      season,
+      img,
+      subcategory: subcategoryId,
+      isAvailable,
+    });
+    res.status(201).json({ message: "Product added", data: myProduct });
+  } catch (err) {
+    if (err === "ValidationError") {
+      return res.status(400).json({ message: err.message });
+    }
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.updateProduct = async (req, res) => {
+  try {
+    const productId = req.params.id;
+    if (!productId) {
+      return res.status(400).json({ message: "Product is required" });
+    }
+    const {
+      name,
+      desc,
+      price,
+      stockQty,
+      season,
+      isNewArrival,
+      isBestSeller,
+      subcategory,
+    } = req.body;
+
+    const updateData = {};
+    if (name) updateData.name = name;
+    if (desc) updateData.desc = desc;
+    if (price) updateData.price = price;
+    if (season) updateData.season = season;
+    if (isNewArrival !== undefined) updateData.isNewArrival = isNewArrival;
+    if (isBestSeller !== undefined) updateData.isBestSeller = isBestSeller;
+    if (subcategory) updateData.subcategory = subcategory;
+
+    if (stockQty !== undefined) {
+      updateData.stockQty = stockQty;
+      updateData.isAvailable = stockQty > 0;
+    }
+
+    if (req.file) {
+      updateData.img = req.file.filename;
+    }
+
+    const myProduct = await Product.findOneAndUpdate(
+      { _id: productId, isDeleted: false },
+      updateData,
+      { new: true, runValidators: true },
+    );
+
+    if (!myProduct) {
+      return res.status(404).json({ message: "Product not found or deleted" });
+    }
+
+    res.status(200).json({ message: "Product updated", data: myProduct });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.deleteProduct = async (req, res) => {
+  try {
+    const productId = req.params.id;
+    if (!productId) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    const deleteProduct = await Product.findByIdAndUpdate(
+      productId,
+      { isDeleted: true },
+      { new: true },
+    );
+    res.status(200).json({ message: "Product deleted", data: deleteProduct });
+  } catch (err) {
+    res.status(500).json({ error: err.messages });
+  }
+};
