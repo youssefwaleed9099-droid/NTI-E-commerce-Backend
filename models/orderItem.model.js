@@ -6,7 +6,7 @@ const orderItemSchema = new mongoose.Schema({
     ref: "Product",
     required: true,
   },
-  qty: {
+  quantity: {
     type: Number,
     required: true,
   },

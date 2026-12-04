@@ -10,7 +10,7 @@ const orederSchema = new mongoose.Schema(
     },
     items: [orderItemSchema],
 
-    addressSnapshot: {
+    address_Snapshot: {
       label: { type: String },
       addressText: { type: String, required: true },
       phone: { type: String, required: true },

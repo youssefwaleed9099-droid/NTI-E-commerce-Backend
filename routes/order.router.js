@@ -5,10 +5,14 @@ const { authorize } = require("../middlewares/role.middleware");
 
 const {
   getAllOrders,
-  getOrderbyId,
+  getOrderbyIdForUser,
   addOrder,
   updateOrder,
-  deleteOrder,
 } = require("../controllers/order.controller");
+
+router.get("/admin", authenticate, authorize("admin"), getAllOrders);
+router.get("/user", authenticate, getOrderbyIdForUser);
+router.post("/add-order", authenticate, addOrder);
+router.put("/:id/update-order", updateOrder);
 
 module.exports = router;
