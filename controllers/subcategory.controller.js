@@ -5,10 +5,32 @@ const Subcategory = require("../models/subcategory.model");
 
 exports.getAllSubcategories = async (req, res) => {
   try {
-    const mySubcategory = await Subcategory.find({ isDeleted: false });
+    const mySubcategory = await Subcategory.find({ isDeleted: false }).populate(
+      "category",
+      "name slug",
+    );
     res
       .status(200)
       .json({ message: "List all subcateogries", data: mySubcategory });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getSubcategoryById = async (req, res) => {
+  try {
+    const subcategoryId = req.params.id;
+    if (!subcategoryId) {
+      return res.status(400).json({ message: "Subcategory Id is required" });
+    }
+    const mySubcategory = await Subcategory.findOne({
+      _id: subcategoryId,
+      isDeleted: false,
+    });
+    if (!mySubcategory) {
+      return res.status(404).json({ message: "Subcategory not found" });
+    }
+    res.status(200).json({ message: "show subcategory", data: mySubcategory });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

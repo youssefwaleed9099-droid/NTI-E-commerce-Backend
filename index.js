@@ -9,6 +9,7 @@ const port = process.env.PORT || 3000;
 const { connectDB } = require("./config/database.config");
 connectDB();
 
+app.use(require("./middlewares/cors.middleware"));
 app.use(express.json());
 
 app.use("/files", express.static(path.join(__dirname, "uploads")));

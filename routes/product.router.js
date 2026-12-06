@@ -11,26 +11,16 @@ const {
   deleteProduct,
 } = require("../controllers/product.controller");
 
-router.get("/get-products", getAllProducts);
-router.get('/get-product/:id', getProductById)
+router.get("/", getAllProducts);
+router.get("/:id", getProductById);
 router.post(
-  "/:id/add-product",
+  "/:id",
   authenticate,
   authorize("admin"),
   upload.single("img"),
   addProduct,
 );
-router.put(
-  "/update-product/:id",
-  authenticate,
-  authorize("admin"),
-  updateProduct,
-);
-router.delete(
-  "/delete-product/:id",
-  authenticate,
-  authorize("admin"),
-  deleteProduct,
-);
+router.put("/:id", authenticate, authorize("admin"), updateProduct);
+router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
 
 module.exports = router;

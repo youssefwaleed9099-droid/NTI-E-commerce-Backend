@@ -1,9 +1,28 @@
+const categoryModel = require("../models/category.model");
 const Product = require("../models/product.model");
 const subcategoryModel = require("../models/subcategory.model");
 
 exports.getAllProducts = async (req, res) => {
   try {
-    const myProducts = await Product.find({ isDeleted: false });
+    const { category } = req.query;
+    let filter = { isDeleted: false };
+
+    if (category) {
+      const parentCategory = await categoryModel.findOne({ slug: category });
+      if (parentCategory) {
+        const subcategories = await subcategoryModel.find({
+          category: parentCategory._id,
+        });
+        const subcategoryIds = subcategories.map((sub) => sub._id);
+        filter.subcategory = { $in: subcategoryIds };
+      } else {
+        return res
+          .status(200)
+          .json({ message: "Category not found", data: [] });
+      }
+    }
+
+    const myProducts = await Product.find(filter).populate("subcategory");
     res.status(200).json({ message: "List all products", data: myProducts });
   } catch (err) {
     res.status(500).json({ error: err.message });

@@ -10,9 +10,9 @@ const {
 const { authenticate } = require("../middlewares/auth.middleware");
 const { authorize } = require("../middlewares/role.middleware");
 
-router.get("/user", getTestmonialsForUser);
+router.get("/", getTestmonialsForUser);
 router.get("/admin", authenticate, authorize("admin"), getTestmonialsForAdmin);
-router.post("/add-test", authenticate, authorize("user"), addTestmonial);
-router.put("/admin/update-test/:id", authenticate, authorize("admin"), updateTestmonialByAdmin);
+router.post("/", authenticate, authorize("user"), addTestmonial);
+router.put("/admin/:id", authenticate, authorize("admin"), updateTestmonialByAdmin);
 
 module.exports = router;

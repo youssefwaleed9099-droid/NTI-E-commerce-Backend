@@ -6,12 +6,14 @@ const { authorize } = require("../middlewares/role.middleware");
 
 const {
   getAllSubcategories,
+  getSubcategoryById,
   addSubcategory,
   updateSubcategory,
   deleteSubcategory,
 } = require("../controllers/subcategory.controller");
 
 router.get("/get-subcategory", getAllSubcategories);
+router.get("/get-subcategory/:id", getSubcategoryById);
 router.post(
   "/:category/add-subcategory",
   authenticate,
