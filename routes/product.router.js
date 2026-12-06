@@ -5,12 +5,14 @@ const { authenticate } = require("../middlewares/auth.middleware");
 const { authorize } = require("../middlewares/role.middleware");
 const {
   getAllProducts,
+  getProductById,
   addProduct,
   updateProduct,
   deleteProduct,
 } = require("../controllers/product.controller");
 
 router.get("/get-products", getAllProducts);
+router.get('/get-product/:id', getProductById)
 router.post(
   "/:id/add-product",
   authenticate,

@@ -38,6 +38,6 @@ app.use("/api/v1/order", require("./routes/order.router"));
 
 app.use("/api/v1/report/", require("./routes/report.router"));
 
-app.use('/api/v1/admin', require('./routes/admin.router'))
+app.use("/api/v1/admin", require("./routes/admin.router"));
 
 app.listen(port, (_) => console.log(`server started at port: ${port}`));

@@ -10,6 +10,25 @@ exports.getAllProducts = async (req, res) => {
   }
 };
 
+exports.getProductById = async (req, res) => {
+  try {
+    const productId = req.params.id;
+    if (!productId) {
+      return res.status(400).json({ message: "Product Id is required" });
+    }
+    const myProduct = await Product.findOne({
+      _id: productId,
+      isDeleted: false,
+    }).populate("subcategory");
+    if (!myProduct) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.status(200).json({ message: "Product found", data: myProduct });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.addProduct = async (req, res) => {
   try {
     const { id: subcategoryId } = req.params;
