@@ -4,14 +4,14 @@ const subcategoryModel = require("../models/subcategory.model");
 
 exports.getAllProducts = async (req, res) => {
   try {
-    const { category } = req.query;
-    let filter = { isDeleted: false };
-
+    const { category, includeDeleted } = req.query;
+    let filter = includeDeleted === "true" ? {} : { isDeleted: false };
     if (category) {
       const parentCategory = await categoryModel.findOne({ slug: category });
       if (parentCategory) {
         const subcategories = await subcategoryModel.find({
           category: parentCategory._id,
+          isDeleted: false,
         });
         const subcategoryIds = subcategories.map((sub) => sub._id);
         filter.subcategory = { $in: subcategoryIds };
@@ -50,9 +50,14 @@ exports.getProductById = async (req, res) => {
 
 exports.addProduct = async (req, res) => {
   try {
-    const { id: subcategoryId } = req.params;
-
-    const { name, desc, price, stockQty, season } = req.body;
+    const {
+      name,
+      desc,
+      price,
+      stockQty,
+      season,
+      subcategory: subcategoryName,
+    } = req.body;
 
     const img = req.file ? req.file.filename : null;
 
@@ -61,13 +66,17 @@ exports.addProduct = async (req, res) => {
     }
 
     const subcategoryExist = await subcategoryModel.findOne({
-      _id: subcategoryId,
+      name: subcategoryName,
       isDeleted: false,
     });
 
     if (!subcategoryExist) {
-      return res.status(404).json({ message: "Subcategory not found" });
+      return res
+        .status(404)
+        .json({ message: "Subcategory not found with this name" });
     }
+
+    const subcategoryId = subcategoryExist._id;
 
     const isAvailable = stockQty > 0;
 
@@ -83,7 +92,7 @@ exports.addProduct = async (req, res) => {
     });
     res.status(201).json({ message: "Product added", data: myProduct });
   } catch (err) {
-    if (err === "ValidationError") {
+    if (err.name === "ValidationError") {
       return res.status(400).json({ message: err.message });
     }
     res.status(500).json({ error: err.message });
@@ -104,17 +113,29 @@ exports.updateProduct = async (req, res) => {
       season,
       isNewArrival,
       isBestSeller,
-      subcategory,
+      subcategory: subcategoryName,
     } = req.body;
 
     const updateData = {};
-    if (name) updateData.name = name;
-    if (desc) updateData.desc = desc;
-    if (price) updateData.price = price;
-    if (season) updateData.season = season;
+    if (subcategoryName) {
+      const subcategoryExist = await subcategoryModel.findOne({
+        name: subcategoryName,
+        isDeleted: false,
+      });
+      if (!subcategoryExist) {
+        return res
+          .status(404)
+          .json({ message: "Subcategory not found with this name" });
+      }
+      updateData.subcategory = subcategoryExist._id;
+    }
+
+    if (name !== undefined) updateData.name = name;
+    if (desc !== undefined) updateData.desc = desc;
+    if (price !== undefined) updateData.price = price;
+    if (season !== undefined) updateData.season = season;
     if (isNewArrival !== undefined) updateData.isNewArrival = isNewArrival;
     if (isBestSeller !== undefined) updateData.isBestSeller = isBestSeller;
-    if (subcategory) updateData.subcategory = subcategory;
 
     if (stockQty !== undefined) {
       updateData.stockQty = stockQty;
@@ -137,6 +158,9 @@ exports.updateProduct = async (req, res) => {
 
     res.status(200).json({ message: "Product updated", data: myProduct });
   } catch (err) {
+    if (err.name === "ValidationError") {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: err.message });
   }
 };

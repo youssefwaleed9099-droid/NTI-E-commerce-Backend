@@ -14,13 +14,24 @@ const {
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 router.post(
-  "/:id",
-  authenticate,
-  authorize("admin"),
+  "/",
+  // authenticate,
+  // authorize("admin"),
   upload.single("img"),
   addProduct,
 );
-router.put("/:id", authenticate, authorize("admin"), updateProduct);
-router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
+router.put(
+  "/:id",
+  // authenticate,
+  // authorize("admin"),
+  upload.single("img"),
+  updateProduct,
+);
+router.delete(
+  "/:id",
+  // authenticate,
+  //  authorize("admin"),
+  deleteProduct,
+);
 
 module.exports = router;
