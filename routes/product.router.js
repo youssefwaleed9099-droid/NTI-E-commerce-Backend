@@ -15,22 +15,22 @@ router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 router.post(
   "/",
-  // authenticate,
-  // authorize("admin"),
+  authenticate,
+  authorize("admin"),
   upload.single("img"),
   addProduct,
 );
 router.put(
   "/:id",
-  // authenticate,
-  // authorize("admin"),
+  authenticate,
+  authorize("admin"),
   upload.single("img"),
   updateProduct,
 );
 router.delete(
   "/:id",
-  // authenticate,
-  //  authorize("admin"),
+  authenticate,
+   authorize("admin"),
   deleteProduct,
 );
 
