@@ -13,7 +13,7 @@ const signToken = (user) => {
 
 exports.login = async (req, res) => {
   const { email, password } = req.body;
-  const myUser = await User.findOne({ email });
+  const myUser = await User.findOne({ email, isDeleted: false });
   if (!myUser) {
     return res.status(401).json({ error: "Email or password is not correct" });
   }

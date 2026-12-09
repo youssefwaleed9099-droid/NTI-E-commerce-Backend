@@ -12,26 +12,16 @@ const {
   deleteSubcategory,
 } = require("../controllers/subcategory.controller");
 
-router.get("/get-subcategory", getAllSubcategories);
-router.get("/get-subcategory/:id", getSubcategoryById);
+router.get("/", authenticate, authorize("admin"), getAllSubcategories);
+router.get("/:id", getSubcategoryById);
 router.post(
-  "/:category/add-subcategory",
+  "/:category/subcategories",
   authenticate,
   authorize("admin"),
   addSubcategory,
 );
-router.put(
-  "/update-subcategory/:id",
-  authenticate,
-  authorize("admin"),
-  updateSubcategory,
-);
+router.put("/:id", authenticate, authorize("admin"), updateSubcategory);
 
-router.delete(
-  "/delete-subcategory",
-  authenticate,
-  authorize("admin"),
-  deleteSubcategory,
-);
+router.delete("/:id", authenticate, authorize("admin"), deleteSubcategory);
 
 module.exports = router;

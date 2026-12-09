@@ -10,20 +10,10 @@ const {
 const { authenticate } = require("../middlewares/auth.middleware");
 const { authorize } = require("../middlewares/role.middleware");
 
-router.post("/add-contact", addContact);
-router.get("/get-contact", authenticate, authorize("admin"), getContacts);
-router.put(
-  "/update-contact/:id",
-  authenticate,
-  authorize("admin"),
-  updateContact,
-);
+router.post("/", addContact);
+router.get("/", authenticate, authorize("admin"), getContacts);
+router.put("/:id", authenticate, authorize("admin"), updateContact);
 
-router.delete(
-  "/delete-contact/:id",
-  authenticate,
-  authorize("admin"),
-  deleteContact,
-);
+router.delete("/:id", authenticate, authorize("admin"), deleteContact);
 
 module.exports = router;

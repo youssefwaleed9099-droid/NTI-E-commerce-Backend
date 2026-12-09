@@ -38,16 +38,18 @@ exports.getSubcategoryById = async (req, res) => {
 
 exports.addSubcategory = async (req, res) => {
   try {
-    const { category } = req.params;
-    const { name, slug, isActive, isDeleted } = req.body;
+    const { category: categoryName } = req.params;
+    const { name, slug, isActive } = req.body;
 
     const parentCategory = await Category.findOne({
-      slug: category,
+      name: { $regex: new RegExp(`^${categoryName}$`, "i") },
       isDeleted: false,
     });
 
     if (!parentCategory) {
-      return res.status(404).json({ message: "Category not found" });
+      return res
+        .status(404)
+        .json({ message: "Category not found with this name" });
     }
 
     const existingSubcategory = await Subcategory.findOne({
@@ -67,7 +69,6 @@ exports.addSubcategory = async (req, res) => {
       slug,
       category: parentCategory._id,
       isActive,
-      isDeleted,
     });
     res
       .status(201)
@@ -85,16 +86,43 @@ exports.updateSubcategory = async (req, res) => {
         .status(404)
         .json({ message: `Subcategory with id: ${subcategoryId} not found` });
     }
-    const mySubcategory = await Subcategory.findByIdAndUpdate(
-      subcategoryId,
-      { ...req.body },
+
+    const { name, slug, category: categoryName, isActive } = req.body;
+    const updateData = {};
+
+    if (categoryName) {
+      const parentCategory = await Category.findOne({
+        name: categoryName,
+        isDeleted: false,
+      });
+      if (!parentCategory) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      updateData.category = parentCategory._id;
+    }
+
+    if (name !== undefined) updateData.name = name;
+    if (slug !== undefined) updateData.slug = slug;
+    if (isActive !== undefined) updateData.isActive = isActive;
+
+    const mySubcategory = await Subcategory.findOneAndUpdate(
+      { _id: subcategoryId, isDeleted: false },
+      updateData,
       { new: true },
     );
+    if (!mySubcategory) {
+      return res
+        .status(404)
+        .json({ message: "Subcategory not found or deleted" });
+    }
     res.status(200).json({
       message: "Subcategory updated successfully",
       data: mySubcategory,
     });
   } catch (err) {
+    if (err.name === "ValidationError") {
+      return res.status(400).json({ error: err.message });
+    }
     res.status(500).json({ error: err.message });
   }
 };

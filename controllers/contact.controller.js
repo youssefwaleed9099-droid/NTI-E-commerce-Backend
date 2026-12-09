@@ -25,15 +25,20 @@ exports.addContact = async (req, res) => {
 
 exports.updateContact = async (req, res) => {
   try {
-    const id = req.params.id;
-    if (!id) {
-      return res.status(404).json({ message: "contact not found" });
+    const { id } = req.params;
+    const { status, isSeen } = req.body;
+
+    const updateData = {};
+    if (status !== undefined) updateData.status = status;
+    if (isSeen !== undefined) updateData.isSeen = isSeen;
+
+    const myContact = await Contact.findByIdAndUpdate(id, updateData, {
+      new: true,
+    });
+
+    if (!myContact) {
+      return res.status(404).json({ message: "Contact not found" });
     }
-    const myContact = await Contact.findByIdAndUpdate(
-      id,
-      { ...req.body },
-      { new: true },
-    );
 
     res.status(200).json({ message: "Contact updated", data: myContact });
   } catch (err) {

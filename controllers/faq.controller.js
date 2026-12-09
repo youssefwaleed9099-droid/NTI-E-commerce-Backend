@@ -2,7 +2,9 @@ const FAQ = require("../models/faq.model");
 
 exports.getFaq = async (req, res) => {
   try {
-    const myFaq = await FAQ.find({isDeleted: false});
+    const { includeDeleted } = req.query;
+    let filter = includeDeleted === true ? {} : { isDeleted: false };
+    const myFaq = await FAQ.find(filter);
     res.status(200).json({ message: "List all FAQ", data: myFaq });
   } catch (err) {
     res.status(500).json({ error: err.message });

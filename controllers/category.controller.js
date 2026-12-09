@@ -11,12 +11,11 @@ exports.getCategory = async (req, res) => {
 
 exports.addCategory = async (req, res) => {
   try {
-    const { name, slug, isActive, isDeleted } = req.body;
+    const { name, slug, isActive } = req.body;
     const myCategory = await Category.create({
       name,
       slug,
       isActive,
-      isDeleted,
     });
     res.status(201).json({ message: "List all categories", data: myCategory });
   } catch (err) {
