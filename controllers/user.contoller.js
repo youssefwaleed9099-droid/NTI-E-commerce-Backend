@@ -41,6 +41,19 @@ exports.getUserById = async (req, res) => {
   }
 };
 
+exports.getUserProfile = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const myUser = await User.findById(userId).select("-password");
+    if (!myUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.status(200).json({ message: "Profile data", data: myUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 exports.updateUserData = async (req, res) => {
   try {
     const userId = req.params.id;

@@ -20,4 +20,3 @@ const addressSchema = new mongoose.Schema({
 });
 
 module.exports = addressSchema;
-// module.exports = mongoose.model("Address",addressSchema);

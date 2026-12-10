@@ -8,9 +8,10 @@ const {
   updateUserData,
   addUserAddress,
   getUserAddress,
+  getUserProfile,
   updateUserAddress,
   deleteUserById,
-  deleteUserAddress
+  deleteUserAddress,
 } = require("../controllers/user.contoller");
 
 const { authenticate } = require("../middlewares/auth.middleware");
@@ -20,6 +21,7 @@ const { authorize } = require("../middlewares/role.middleware");
 router.post("/", addUser("user")); // signUp
 router.post("/add-admin", authenticate, authorize("admin"), addUser("admin")); // add-admin
 router.get("/", authenticate, authorize("admin"), getAllUsers);
+router.get("/profile/me", authenticate, authorize("user"), getUserProfile);
 router.get("/:id", authenticate, authorize("admin"), getUserById);
 router.put("/:id", authenticate, authorize("user"), updateUserData);
 router.delete("/:id", authenticate, authorize("admin"), deleteUserById);
@@ -29,6 +31,6 @@ router.post("/:id/addresses", authenticate, authorize("user"), addUserAddress);
 // get address for one user
 router.get("/:id/addresses", authenticate, getUserAddress);
 router.put("/:id/addresses/:addressId", authenticate, updateUserAddress);
-router.delete('/:id/addresses/:addressId', authenticate, deleteUserAddress)
+router.delete("/:id/addresses/:addressId", authenticate, deleteUserAddress);
 
 module.exports = router;
