@@ -13,19 +13,37 @@ exports.getAllOrders = async (req, res) => {
   }
 };
 
-exports.getOrderbyIdForUser = async (req, res) => {
+exports.getAllOrdersForUser = async (req, res) => {
   try {
     const userId = req.user._id;
-    if (!userId) {
-      return res.status(404).json({ message: "User id is required" });
-    }
-    const myOrder = await Order.find({ user: userId }).populate(
+    const myOrders = await Order.find({ user: userId }).populate(
       "items.product",
     );
+    res.status(200).json({ message: "Show all orders", data: myOrders });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.getOrderbyIdForUser = async (req, res) => {
+  try {
+    const { id: orderId } = req.params;
+    const userId = req.user._id;
+
+    const myOrder = await Order.findById(orderId).populate("items.product");
+
     if (!myOrder) {
-      return res.status(200).json({ message: "Order not found", data: [] });
+      return res.status(404).json({ message: "Order not found" });
     }
-    res.status(200).json({ message: "List all orders", data: myOrder });
+
+    if (
+      myOrder.user.toString() !== userId.toString() &&
+      req.user.role !== "admin"
+    ) {
+      return res.status(403).json({ message: "Access Denied" });
+    }
+
+    res.status(200).json({ message: "Order details", data: myOrder });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -128,7 +146,7 @@ exports.addOrder = async (req, res) => {
 
 exports.updateOrder = async (req, res) => {
   try {
-    const { orderId } = req.params;
+    const { id: orderId } = req.params;
     const { status } = req.body;
     const myOrder = await Order.findOneAndUpdate(
       orderId,

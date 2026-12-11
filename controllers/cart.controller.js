@@ -3,10 +3,7 @@ const Product = require("../models/product.model");
 
 exports.getCartForUser = async (req, res) => {
   try {
-    const { id: userId } = req.user._id;
-    if (!userId) {
-      return res.status(400).json({ message: "Cart id is required" });
-    }
+    const userId = req.user._id;
     const myCart = await Cart.findOne({ user: userId }).populate(
       "items.product",
     );
@@ -15,6 +12,7 @@ exports.getCartForUser = async (req, res) => {
     }
     res.status(200).json({ message: "Show cart", data: myCart });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -35,7 +33,7 @@ exports.addCartByUser = async (req, res) => {
     }
 
     const itemIndex = myCart.items.findIndex(
-      (item) => item.product.toString() === productId,
+      (item) => item.product && item.product.toString() === productId,
     );
 
     if (itemIndex > -1) {
@@ -49,8 +47,10 @@ exports.addCartByUser = async (req, res) => {
     }
 
     await myCart.save();
+    await myCart.populate("items.product");
     res.status(201).json({ message: "item added to cart", data: myCart });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -67,13 +67,13 @@ exports.mergeGuestCart = async (req, res) => {
 
     items.forEach((guestItem) => {
       const existingItem = userCart.items.find(
-        (item) => item.product.toString() === guestItem.productId,
+        (item) => item.product && item.product.toString() === guestItem.product,
       );
       if (existingItem) {
-        existingItem.quantity += quantity;
+        existingItem.quantity += guestItem.quantity;
       } else {
         userCart.items.push({
-          product: guestItem.productId,
+          product: guestItem.product,
           quantity: guestItem.quantity,
           priceWhenAdded: guestItem.priceWhenAdded,
         });
@@ -81,8 +81,10 @@ exports.mergeGuestCart = async (req, res) => {
     });
 
     await userCart.save();
+    await userCart.populate("items.product");
     res.status(200).json({ message: "Cart merged", data: userCart });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -90,10 +92,9 @@ exports.mergeGuestCart = async (req, res) => {
 exports.updateCartByUser = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { productId } = req.params;
-    const { quantity } = req.body;
-    const myCart = await Cart.findOne({ user: userId });
+    const { productId, quantity } = req.body;
 
+    const myCart = await Cart.findOne({ user: userId });
     if (!myCart) {
       return res.status(404).json({ message: "cart not found" });
     }
@@ -108,9 +109,10 @@ exports.updateCartByUser = async (req, res) => {
     item.quantity = quantity;
 
     await myCart.save();
-
+    await myCart.populate("items.product");
     res.status(200).json({ message: "Cart updated", data: myCart });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -125,12 +127,14 @@ exports.removeItemfromCart = async (req, res) => {
     }
 
     myCart.items = myCart.items.filter(
-      (item) => item.product.toString() !== productId,
+      (item) => item.product && item.product.toString() !== productId,
     );
 
-    await myCart.save;
+    await myCart.save();
+    await myCart.populate("items.product");
     res.status(200).json({ message: "item deleted from cart", data: myCart });
   } catch (err) {
+    console.log(err);
     res.status(500).json({ error: err.message });
   }
 };

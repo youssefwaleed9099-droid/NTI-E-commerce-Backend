@@ -11,8 +11,8 @@ const {
 } = require("../controllers/cart.controller");
 
 router.get("/", authenticate, authorize("user"), getCartForUser);
-router.post("/", addCartByUser);
-router.post("/merge", authenticate, mergeGuestCart);
+router.post("/", authenticate, authorize("user"), addCartByUser);
+router.post("/merge", authenticate, authorize("user"), mergeGuestCart);
 router.put("/", authenticate, authorize("user"), updateCartByUser);
 router.delete(
   "/:productId",
