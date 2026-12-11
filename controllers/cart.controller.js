@@ -1,17 +1,6 @@
 const Cart = require("../models/cart.model");
 const Product = require("../models/product.model");
 
-// ================== CRUD for Cart ==================
-
-exports.getAllCartsForAdmin = async (req, res) => {
-  try {
-    const myCart = await Cart.find().populate("user").populate("items.product");
-    res.status(200).json({ message: "List all carts", data: myCart });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
-
 exports.getCartForUser = async (req, res) => {
   try {
     const { id: userId } = req.user._id;
@@ -61,6 +50,38 @@ exports.addCartByUser = async (req, res) => {
 
     await myCart.save();
     res.status(201).json({ message: "item added to cart", data: myCart });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.mergeGuestCart = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const { items } = req.body;
+
+    let userCart = await Cart.findOne({ user: userId });
+    if (!userCart) {
+      userCart = new Cart({ user: userId, items: [] });
+    }
+
+    items.forEach((guestItem) => {
+      const existingItem = userCart.items.find(
+        (item) => item.product.toString() === guestItem.productId,
+      );
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        userCart.items.push({
+          product: guestItem.productId,
+          quantity: guestItem.quantity,
+          priceWhenAdded: guestItem.priceWhenAdded,
+        });
+      }
+    });
+
+    await userCart.save();
+    res.status(200).json({ message: "Cart merged", data: userCart });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

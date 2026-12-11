@@ -5,6 +5,6 @@ const { authorize } = require("../middlewares/role.middleware");
 const express = require("express");
 const router = express.Router();
 
-router.get("/get-report", authenticate, authorize("admin"), getOrdersReport);
+router.get("/", authenticate, authorize("admin"), getOrdersReport);
 
 module.exports = router;
