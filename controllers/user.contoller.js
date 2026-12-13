@@ -19,11 +19,27 @@ exports.addUser = (role) => async (req, res) => {
       email,
       password,
       phone,
-      role,
+      role: role || "user",
       addresses: addresses || [],
       isDeleted,
     });
     res.status(201).json({ message: "User added", data: myUser });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.addAdmin = async (req, res) => {
+  try {
+    const { username, email, password, phone } = req.body;
+    const myAdmin = await User.create({
+      username,
+      email,
+      password,
+      phone,
+      role: "admin",
+    });
+    res.status(201).json({ message: "Admin added", data: myAdmin });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

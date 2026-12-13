@@ -5,6 +5,7 @@ const {
   getAllUsers,
   getUserById,
   addUser,
+  addAdmin,
   updateUserData,
   addUserAddress,
   getUserAddress,
@@ -19,7 +20,7 @@ const { authorize } = require("../middlewares/role.middleware");
 
 // User Data
 router.post("/", addUser("user")); // signUp
-router.post("/add-admin", authenticate, authorize("admin"), addUser("admin")); // add-admin
+router.post("/add-admin", authenticate, authorize("admin"), addAdmin); // add-admin
 router.get("/", authenticate, authorize("admin"), getAllUsers);
 router.get("/profile/me", authenticate, authorize("user"), getUserProfile);
 router.get("/:id", authenticate, authorize("admin"), getUserById);

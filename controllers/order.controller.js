@@ -149,7 +149,7 @@ exports.updateOrder = async (req, res) => {
     const { id: orderId } = req.params;
     const { status } = req.body;
     const myOrder = await Order.findOneAndUpdate(
-      orderId,
+      { _id: orderId },
       { status: status },
       {
         new: true,
@@ -169,7 +169,7 @@ exports.updateOrder = async (req, res) => {
 exports.cancelUserOrder = async (req, res) => {
   try {
     const userId = req.user._id;
-    const { orderId } = req.params;
+    const { id: orderId } = req.params;
 
     const myOrder = await Order.findOneAndUpdate(
       { _id: orderId, user: userId, status: "Pending" },
